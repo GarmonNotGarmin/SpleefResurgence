@@ -121,6 +121,7 @@ namespace SpleefResurgence
 
             RegisterCustomCommands();
             GeneralHooks.ReloadEvent += OnServerReload;
+
             ServerApi.Hooks.GamePostInitialize.Register(this, OnWorldLoad);
             ServerApi.Hooks.GameUpdate.Register(this, OnWorldUpdateRain);
             ServerApi.Hooks.GameUpdate.Register(this, OnWorldUpdateBuff);

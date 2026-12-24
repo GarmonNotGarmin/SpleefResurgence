@@ -39,7 +39,9 @@ public class Schematic
         {
             for (int j = 0; j < height; j++)
             {
-                schematicArea[i + width * j] = new Tile(Main.tile[i + x, j + y]);
+                Tile tile = new Tile();
+                tile.CopyFrom(Main.tile[i + x, j + y]);
+                schematicArea[i + width * j] = tile;
             }
         }
 
@@ -53,10 +55,11 @@ public class Schematic
             for (int j = 0; j < schematic.Height; j++)
             {
                 Main.tile[x + i, y + j] = schematic.Tiles[i + j * schematic.Width];
+                //NetMessage.SendTileSquare(-1, x, y, 0, 0, TileChangeType.None);
             }
         }
 
-        NetMessage.SendTileSquare(-1, x, y, schematic.Width, schematic.Height, TileChangeType.None);
+        NetMessage.SendTileSquare(-1, x, y, schematic.Width, schematic.Height);
     }
 }
 
@@ -70,6 +73,11 @@ public class SchematicJson
 
     public static void SaveSchematic(Schematic schematic)
     {
+        if (!Path.Exists(SchematicPath))
+        {
+            Directory.CreateDirectory(SchematicPath);
+        }
+
         string folder = Path.Combine(SchematicPath, schematic.Name + ".json");
         File.WriteAllText(folder, JsonSerializer.Serialize(schematic, Options));
     }
@@ -89,6 +97,11 @@ public class SchematicJson
 
     public static List<string> GetSchematicNames()
     {
+        if (!Directory.Exists(SchematicPath))
+        {
+            return new List<string>();
+        }
+
         return Directory.EnumerateFiles(SchematicPath).Select(Path.GetFileNameWithoutExtension).ToList();
     }
 
